@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presupuestador · Hoptifill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#06070d; --ink:#eceff5; --muted:#8b93a5;
+    --line:rgba(255,255,255,.09); --panel:rgba(255,255,255,.035);
+    --panel-2:rgba(255,255,255,.06); --a1:#4f7cff; --a2:#8b5cff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);color:var(--ink);min-height:100vh;
+    font-family:"IBM Plex Sans",system-ui,sans-serif;line-height:1.5;
+    -webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(50% 40% at 15% 0%,rgba(79,124,255,.20),transparent 70%),
+      radial-gradient(45% 45% at 90% 15%,rgba(139,92,255,.18),transparent 70%),
+      radial-gradient(60% 50% at 50% 110%,rgba(79,124,255,.10),transparent 70%);
+  }
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .wrap{max-width:900px;margin:0 auto;padding:46px 22px 70px;position:relative;z-index:1}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .brand .dot{width:10px;height:10px;border-radius:3px;background:linear-gradient(135deg,var(--a1),var(--a2))}
+  .brand .n{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:-.02em;font-size:16px}
+  .brand .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);margin-left:auto}
+  h1{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(28px,5vw,40px);
+    letter-spacing:-.025em;line-height:1.05;margin:22px 0 8px}
+  h1 .g{background:linear-gradient(135deg,var(--a1),var(--a2));-webkit-background-clip:text;
+    background-clip:text;-webkit-text-fill-color:transparent}
+  .sub{color:var(--muted);max-width:520px;margin-bottom:34px}
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:22px;backdrop-filter:blur(8px)}
+  .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .tabs{display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap}
+  .tab{flex:1;min-width:96px;background:var(--panel-2);border:1px solid var(--line);
+    border-radius:11px;padding:12px 10px;cursor:pointer;text-align:center;transition:.18s;color:var(--ink)}
+  .tab .ic{font-size:20px;display:block;margin-bottom:5px}
+  .tab .t{font-size:13px;font-weight:500}
+  .tab.on{border-color:transparent;background:linear-gradient(135deg,rgba(79,124,255,.9),rgba(139,92,255,.9));
+    box-shadow:0 8px 24px -12px rgba(79,124,255,.8)}
+  .svc{display:flex;flex-direction:column;gap:9px}
+  .svc .row{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:var(--panel-2);border:1px solid var(--line);border-radius:11px;
+    padding:12px 14px;cursor:pointer;transition:.16s}
+  .svc .row:hover{border-color:rgba(139,92,255,.6)}
+  .svc .row.sel{border-color:transparent;background:linear-gradient(135deg,rgba(79,124,255,.22),rgba(139,92,255,.22));
+    box-shadow:inset 0 0 0 1px rgba(139,92,255,.5)}
+  .svc .row .name{font-size:14.5px;font-weight:500}
+  .svc .row .pr{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+  .extras{display:flex;flex-direction:column;gap:11px;margin-top:6px}
+  .ex{display:flex;align-items:center;gap:11px;font-size:14px;cursor:pointer;user-select:none}
+  .ex input{appearance:none;width:19px;height:19px;border:1px solid var(--line);border-radius:6px;
+    background:var(--panel-2);cursor:pointer;position:relative;flex:none;transition:.15s}
+  .ex input:checked{background:linear-gradient(135deg,var(--a1),var(--a2));border-color:transparent}
+  .ex input:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;font-size:12px;color:#fff}
+  .ex .exp{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted)}
+  textarea{width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:11px;
+    color:var(--ink);padding:12px;font-family:inherit;font-size:14px;resize:vertical;min-height:74px;margin-top:6px}
+  textarea:focus{outline:none;border-color:var(--a2)}
+  .total{position:sticky;top:22px}
+  .total .amt{font-family:"Archivo",sans-serif;font-weight:800;font-size:40px;letter-spacing:-.03em;
+    line-height:1;margin:6px 0 4px;
+    background:linear-gradient(135deg,#fff,#b9c6ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .total .cap{font-size:12px;color:var(--muted);margin-bottom:18px}
+  .brk{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+  .brk .r{display:flex;justify-content:space-between;color:var(--muted)}
+  .brk .r span:last-child{color:var(--ink)}
+  .btn{display:block;width:100%;text-align:center;border:0;border-radius:11px;padding:13px;
+    font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;transition:.16s;margin-bottom:10px}
+  .btn.pri{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;
+    box-shadow:0 10px 30px -12px rgba(79,124,255,.9)}
+  .btn.pri:hover{filter:brightness(1.08)}
+  .btn.sec{background:var(--panel-2);border:1px solid var(--line);color:var(--ink)}
+  .btn.sec:hover{border-color:var(--a2)}
+  .foot{margin-top:40px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);
+    background:#11131c;border:1px solid var(--line);border-radius:10px;padding:11px 18px;font-size:13px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <span class="dot"></span><span class="n">Hoptifill</span>
+    <span class="tag">// presupuestador de reparaciones</span>
+  </div>
+  <h1>Estimá tu <span class="g">reparación</span> en segundos</h1>
+  <p class="sub">Elegí el equipo y el problema, sumá extras y obtené un presupuesto orientativo al instante. Los valores son estimativos y se confirman al revisar el equipo.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="lbl">1 · Equipo</div>
+      <div class="tabs" id="tabs"></div>
+
+      <div class="lbl">2 · Servicio</div>
+      <div class="svc" id="svc"></div>
+
+      <div class="lbl" style="margin-top:22px">3 · Extras</div>
+      <div class="extras">
+        <label class="ex"><input type="checkbox" id="ex-orig"> Repuesto original <span class="exp">+30%</span></label>
+        <label class="ex"><input type="checkbox" id="ex-urg"> Urgente (24 h) <span class="exp">+25%</span></label>
+        <label class="ex"><input type="checkbox" id="ex-gar"> Garantía extendida 6 meses <span class="exp">+ $8.000</span></label>
+      </div>
+
+      <div class="lbl" style="margin-top:22px">4 · Notas</div>
+      <textarea id="notes" placeholder="Detalle del problema, modelo, etc. (opcional)"></textarea>
+    </div>
+
+    <div class="card total">
+      <div class="lbl">Presupuesto estimado</div>
+      <div class="amt" id="amt">$0</div>
+      <div class="cap" id="cap">Seleccioná un servicio</div>
+      <div class="brk" id="brk"></div>
+      <button class="btn pri" onclick="copyQuote()">Copiar presupuesto</button>
+      <button class="btn sec" onclick="waQuote()">Enviar por WhatsApp</button>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span>© 2026 Hoptifill · Monte Grande, AR</span>
+    <span>Hecho con JavaScript · sin dependencias</span>
+  </div>
+</div>
+<div class="toast" id="toast">Presupuesto copiado ✓</div>
+
+<script>
+// --- Configuración editable: precios base en ARS ---
+const CATALOG = {
+  cel:{ label:"Celular", icon:"📱", services:[
+    {name:"Cambio de módulo/pantalla", price:45000},
+    {name:"Cambio de batería", price:28000},
+    {name:"Cambio de pin de carga", price:22000},
+    {name:"Reparación de placa", price:60000},
+    {name:"Diagnóstico", price:8000},
+  ]},
+  pc:{ label:"PC / Notebook", icon:"💻", services:[
+    {name:"Formateo + optimización", price:20000},
+    {name:"Cambio de pasta térmica / limpieza", price:18000},
+    {name:"Upgrade de RAM / SSD (mano de obra)", price:15000},
+    {name:"Reparación de fuente / placa", price:55000},
+    {name:"Diagnóstico", price:8000},
+  ]},
+  con:{ label:"Consola", icon:"🎮", services:[
+    {name:"Limpieza + pasta térmica", price:25000},
+    {name:"Cambio de lector / HDMI", price:48000},
+    {name:"Jailbreak / HEN (PS4)", price:30000},
+    {name:"Reparación de joystick / drift", price:18000},
+    {name:"Diagnóstico", price:8000},
+  ]},
+};
+
+let state = { cat:"cel", svcIdx:null };
+const fmt = n => "$" + n.toLocaleString("es-AR");
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML = Object.entries(CATALOG).map(([k,v])=>`
+    <div class="tab ${k===state.cat?"on":""}" onclick="pickCat('${k}')">
+      <span class="ic">${v.icon}</span><span class="t">${v.label}</span>
+    </div>`).join("");
+}
+function renderSvc(){
+  document.getElementById("svc").innerHTML = CATALOG[state.cat].services.map((s,i)=>`
+    <div class="row ${state.svcIdx===i?"sel":""}" onclick="pickSvc(${i})">
+      <span class="name">${s.name}</span><span class="pr">${fmt(s.price)}</span>
+    </div>`).join("");
+}
+function pickCat(k){ state.cat=k; state.svcIdx=null; renderTabs(); renderSvc(); calc(); }
+function pickSvc(i){ state.svcIdx=i; renderSvc(); calc(); }
+
+function calc(){
+  const amt=document.getElementById("amt"), cap=document.getElementById("cap"), brk=document.getElementById("brk");
+  if(state.svcIdx===null){ amt.textContent="$0"; cap.textContent="Seleccioná un servicio"; brk.innerHTML=""; return; }
+  const s = CATALOG[state.cat].services[state.svcIdx];
+  let base = s.price, rows = [["Servicio base", base]];
+  if(document.getElementById("ex-orig").checked){ const v=Math.round(base*0.30); rows.push(["Repuesto original (+30%)",v]); }
+  if(document.getElementById("ex-urg").checked){ const v=Math.round(base*0.25); rows.push(["Urgente 24 h (+25%)",v]); }
+  if(document.getElementById("ex-gar").checked){ rows.push(["Garantía extendida",8000]); }
+  const total = rows.reduce((a,[,v])=>a+v,0);
+  amt.textContent = fmt(total);
+  cap.textContent = `${CATALOG[state.cat].label} · ${s.name}`;
+  brk.innerHTML = rows.map(([l,v])=>`<div class="r"><span>${l}</span><span>${fmt(v)}</span></div>`).join("");
+}
+
+function quoteText(){
+  if(state.svcIdx===null) return null;
+  const s = CATALOG[state.cat].services[state.svcIdx];
+  const notes = document.getElementById("notes").value.trim();
+  const total = document.getElementById("amt").textContent;
+  let t = `Presupuesto Hoptifill\n${CATALOG[state.cat].label} · ${s.name}\nTotal estimado: ${total}`;
+  if(notes) t += `\nNotas: ${notes}`;
+  t += `\n(Valor orientativo, se confirma al revisar el equipo)`;
+  return t;
+}
+function toast(){ const t=document.getElementById("toast"); t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); }
+function copyQuote(){ const t=quoteText(); if(!t) return; navigator.clipboard.writeText(t).then(toast); }
+function waQuote(){ const t=quoteText(); if(!t) return; window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank"); }
+
+["ex-orig","ex-urg","ex-gar"].forEach(id=>document.getElementById(id).addEventListener("change",calc));
+renderTabs(); renderSvc(); calc();
+</script>
+</body>
+</html>
